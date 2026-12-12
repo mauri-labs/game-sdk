@@ -5,3 +5,8 @@ out/
 /games/
 *.tgz
 .DS_Store
+.repowise/
+.vscode/
+
+# Repowise writes absolute paths for the local checkout.
+.mcp.json

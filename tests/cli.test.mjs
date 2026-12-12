@@ -145,7 +145,7 @@ test("scaffold and import games, package every target and safely sync the portal
       assert.equal(!!zip["playgama-bridge-config.json"], target === "playgama");
       assert.doesNotMatch(
         Buffer.from(zip["dg-sdk/runtime.js"]).toString(),
-        /https:\/\/api\.dickgames\.me/,
+        /https:\/\/api\.mauri\.one/,
       );
     }
   }

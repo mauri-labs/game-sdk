@@ -74,7 +74,7 @@ async function sdkFile(target, native = false) {
       key,
       bundle({
         ...browser,
-        banner: { js: "/*! DickGames Engine adaptive profiles\n" + license + "*/" },
+        banner: { js: "/*! Mauri Engine adaptive profiles\n" + license + "*/" },
         entryPoints: [
           resolve(platform, "sdk", native ? "create.ts" : "bootstrap.ts"),
         ],

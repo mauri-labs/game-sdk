@@ -36,7 +36,7 @@
     "sdk"
   ],
   "types": "sdk/global.d.ts",
-  "description": "Build browser games for Dick Games, Yandex Games, Playgama and CrazyGames",
+  "description": "Build browser games for Mauri, Yandex Games, Playgama and CrazyGames",
   "repository": "github:DickGames/game-sdk",
   "license": "MIT"
 }

@@ -1,6 +1,6 @@
-# Dick Games Game SDK
+# Mauri Game SDK
 
-Build a browser mini-game with Canvas, Phaser or React. The CLI packages it for Dick Games, Yandex Games, Playgama and CrazyGames. Local development requires Node.js 24 or newer. No platform account or private checkout is required.
+Build a browser mini-game with Canvas, Phaser or React. The CLI packages it for Mauri, Yandex Games, Playgama and CrazyGames. Local development requires Node.js 24 or newer. No platform account or private checkout is required.
 
 ## First game
 
@@ -36,7 +36,7 @@ Match the score fields to your manifest. Call `abandon` on early exit. Subscribe
 The CLI reads `workspace.json` in the working directory or the path in `DG_WORKSPACE`. Paths inside the manifest are relative to that file.
 
 ```json
-{"portal":"apps/portal","games":["games/fireflies"]}
+{"portal":"web","games":["games/fireflies"]}
 ```
 
 Only portal maintainers need `dg sync portal`. It replaces generated catalog and component directories and updates game bundles in the configured portal. Keep hand-written files outside generated directories.
@@ -99,7 +99,7 @@ result is authoritative for awards. See the [Arena wire contract](https://github
 
 ## Adaptive rendering
 
-Every game can use the lazy `sdk.graphics` controller from DickGames Engine.
+Every game can use the lazy `sdk.graphics` controller from Mauri Engine.
 Feed it one timestamp per rendered frame. Resize the backing surface on viewport
 or tier changes, keeping simulation, input and CSS dimensions in logical units.
 

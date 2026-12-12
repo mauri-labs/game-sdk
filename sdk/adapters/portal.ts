@@ -48,8 +48,8 @@ function collect() {
   return events;
 }
 export function makeAdapter(config: DGConfig): Adapter {
-  const prod = ['dickgames.me', 'www.dickgames.me'].includes(location.hostname);
-  const api = prod ? 'https://api.dickgames.me' : config.apiOrigin;
+  const prod = ['mauri.one', 'www.mauri.one'].includes(location.hostname);
+  const api = prod ? 'https://api.mauri.one' : config.apiOrigin;
   const opts = (method: string, data?: unknown): RequestInit => ({
     credentials: 'include',
     // A club return can remove the entire Player while an event or record is in flight.
