@@ -1,5 +1,5 @@
 {
-  "name": "@dickgames/game-sdk",
+  "name": "@mauri-labs/game-sdk",
   "version": "1.0.0",
   "type": "module",
   "engines": {
@@ -11,7 +11,7 @@
     "check": "node tools/sync-engine.mjs && tsc -p sdk && npm test"
   },
   "dependencies": {
-    "@dickgames/multiplayer-sdk": "https://codeload.github.com/DickGames/multiplayer-sdk/tar.gz/c2354e68c1480bedce267d0134b06d96fab5a86f",
+    "@mauri-labs/multiplayer-sdk": "https://codeload.github.com/mauri-labs/multiplayer-sdk/tar.gz/526757714215f31af9b76c60c039f254717d6a37",
     "@playgama/bridge": "2.5.1",
     "esbuild": "0.28.2",
     "fflate": "0.8.3",
@@ -37,6 +37,6 @@
   ],
   "types": "sdk/global.d.ts",
   "description": "Build browser games for Mauri, Yandex Games, Playgama and CrazyGames",
-  "repository": "github:DickGames/game-sdk",
+  "repository": "github:mauri-labs/game-sdk",
   "license": "MIT"
 }

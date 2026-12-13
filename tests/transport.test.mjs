@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { WireCodec } from '@dickgames/multiplayer-sdk/match';
+import { WireCodec } from '@mauri-labs/multiplayer-sdk/match';
 import { createMultiplayer } from '../sdk/multiplayer.js';
 
 for (const protocol of ['arena.protobuf.v1', 'arena.json.v1']) {

@@ -1,5 +1,5 @@
 import { monitorConnection } from './connection-quality.js';
-import { connectMatch } from '@dickgames/multiplayer-sdk/match';
+import { connectMatch } from '@mauri-labs/multiplayer-sdk/match';
 // Portable browser API. A host may replace either adapter independently.
 export function createSocial({ parentOrigin, timeout = 120000 } = {}) {
   let adapter,

@@ -1,4 +1,4 @@
-const sdk = window.DickGames;
+const sdk = window.MauriGames;
 const button = document.querySelector("button");
 const status = document.querySelector("p");
 const ctx = document.querySelector("canvas").getContext("2d");

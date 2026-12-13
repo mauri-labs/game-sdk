@@ -11,12 +11,12 @@ npm run dg -- build fireflies
 npm run dg -- sync portal
 ```
 
-Первая команда создаёт рабочую игру в `games/fireflies/` и регистрирует её в `workspace.json`. Доступны шаблоны `canvas`, `phaser` и `react`. В каждом есть начало партии, финальный результат и повторная игра. Отредактируйте механику, описание и схему очков в `game.json`. Игра на React получает SDK в свойстве `sdk`, в HTML и Phaser он доступен через `window.DickGames`.
+Первая команда создаёт рабочую игру в `games/fireflies/` и регистрирует её в `workspace.json`. Доступны шаблоны `canvas`, `phaser` и `react`. В каждом есть начало партии, финальный результат и повторная игра. Отредактируйте механику, описание и схему очков в `game.json`. Игра на React получает SDK в свойстве `sdk`, в HTML и Phaser он доступен через `window.MauriGames`.
 
 Для существующего HTML- или Vite-проекта выполните `npm run dg -- add ../my-game`. Ключ `--slug fireflies` задаёт идентификатор при создании манифеста. Команда распознаёт корневой `index.html`, конфигурацию Vite или готовый `dist/index.html`. Повторный вызов использует имеющийся `game.json`. В точках жизненного цикла существующей игры подключите вызовы SDK.
 
 ```js
-const sdk = window.DickGames;
+const sdk = window.MauriGames;
 sdk.ready();                        // К этому моменту игрок видит управление.
 playButton.onclick = () => sdk.startRun();
 onVictory = (points) => sdk.finish({ points }, "completed");

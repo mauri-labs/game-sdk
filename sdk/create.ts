@@ -15,7 +15,7 @@ import { resultLeaderboard } from './leaders';
 import { childAdapter } from './frame';
 export { bindPortalFrame } from './frame';
 
-export function createSDK(config: DGConfig, innerPortalFrame = false): DickGamesSDK {
+export function createSDK(config: DGConfig, innerPortalFrame = false): MauriGamesSDK {
   const adapter: Adapter = innerPortalFrame
     ? childAdapter(config)
     : makeAdapter(config);
@@ -220,7 +220,7 @@ export function createSDK(config: DGConfig, innerPortalFrame = false): DickGames
   let resolveInitialization!: () => void;
   const initialization = new Promise<void>((resolve) => { resolveInitialization = resolve; });
   const dataKey = (name: string) => `dg_data_${config.slug}_${name}`;
-  const sdk: DickGamesSDK = {
+  const sdk: MauriGamesSDK = {
     initialized: initialization,
     canUseKey(key) { return !(config.target === 'playgama' && key === 'Escape'); },
     loadingProgress(percent) { dispatch(() => adapter.progress?.(Math.max(0, Math.min(100, Math.round(percent))))); },

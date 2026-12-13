@@ -157,7 +157,7 @@ async function reactFiles(game, dest, native) {
       contents:
         'import {createRoot} from "react-dom/client"; import {createElement} from "react"; import Component from ' +
         JSON.stringify(join(native, "component.js")) +
-        '; createRoot(document.getElementById("dg-game")).render(createElement(Component,{sdk:window.DickGames}));',
+        '; createRoot(document.getElementById("dg-game")).render(createElement(Component,{sdk:window.MauriGames}));',
       resolveDir: platform,
       loader: "js",
     },
@@ -330,7 +330,7 @@ async function pack(game, base, dest, target) {
     prepared = prepared.replace(/<script\s+type="module"([^>]*?)src="([^"]+)"([^>]*)><\/script>/gi,
       (_tag, _before, src) => { modules.push(src); return ""; });
     if (modules.length) {
-      const launch = `Promise.all([window.DickGames.initialized, document.readyState === 'loading' ? new Promise(r => document.addEventListener('DOMContentLoaded', r, {once:true})) : Promise.resolve()]).then(async () => { document.documentElement.classList.remove('dg-platform-loading'); window.DickGames.loadingProgress(0); ${modules.map(src => `await import(new URL(${JSON.stringify(src)}, document.baseURI).href);`).join(' ')} });`;
+      const launch = `Promise.all([window.MauriGames.initialized, document.readyState === 'loading' ? new Promise(r => document.addEventListener('DOMContentLoaded', r, {once:true})) : Promise.resolve()]).then(async () => { document.documentElement.classList.remove('dg-platform-loading'); window.MauriGames.loadingProgress(0); ${modules.map(src => `await import(new URL(${JSON.stringify(src)}, document.baseURI).href);`).join(' ')} });`;
       await writeFile(join(sdkDir, "launch.js"), launch);
       prepared = prepared.replace(/<html(\s|>)/i, '<html class="dg-platform-loading"$1');
       prepared = prepared.replace(/<head(?:\s[^>]*)?>/i, m => m + '<style>.dg-platform-loading body{visibility:hidden}</style>');
@@ -448,7 +448,7 @@ export async function syncPortal(ws, games) {
         }
         await writeFile(
           join(native, "component.d.ts"),
-          'import type {ComponentType} from "react";\ndeclare const Game:ComponentType<{sdk?:DickGamesSDK}>;\nexport default Game;\n',
+          'import type {ComponentType} from "react";\ndeclare const Game:ComponentType<{sdk?:MauriGamesSDK}>;\nexport default Game;\n',
         );
         // Next compiles a literal import per component, including games created outside its project.
         const local = "game" + imports.length;
@@ -483,7 +483,7 @@ export async function syncPortal(ws, games) {
       join(components, "games.tsx"),
       "'use client';\nimport type {ComponentType} from 'react';\n" +
         imports.join("\n") +
-        "\nexport const nativeGames:Record<string,ComponentType<{sdk?:DickGamesSDK}>>={" +
+        "\nexport const nativeGames:Record<string,ComponentType<{sdk?:MauriGamesSDK}>>={" +
         registry.join(",") +
         "};\n",
     );
@@ -491,7 +491,7 @@ export async function syncPortal(ws, games) {
     await writeFile(join(lib, "portal-sdk.js"), await sdkFile("portal", true));
     await writeFile(
       join(lib, "portal-sdk.d.ts"),
-      "export function createSDK(config:DGConfig):DickGamesSDK;\nexport function bindPortalFrame(frame:HTMLIFrameElement,config:DGConfig):()=>void;\n",
+      "export function createSDK(config:DGConfig):MauriGamesSDK;\nexport function bindPortalFrame(frame:HTMLIFrameElement,config:DGConfig):()=>void;\n",
     );
     await cp(resolve(platform, "sdk/global.d.ts"), join(lib, "dg-sdk.d.ts"));
     entries.push(

@@ -1,7 +1,7 @@
 import Phaser from "phaser";
 class Lights extends Phaser.Scene {
   create() {
-    const sdk = window.DickGames;
+    const sdk = window.MauriGames;
     const text = this.add
       .text(180, 150, "Соберите три огня", { fontSize: "22px" })
       .setOrigin(0.5);

@@ -82,7 +82,7 @@ test("scaffold and import games, package every target and safely sync the portal
     );
     await writeFile(
       join(dir, "main.js"),
-      "const sdk=window.DickGames;sdk.ready();document.querySelector('button').onclick=()=>{sdk.startRun();sdk.finish({points:1},'completed')};",
+      "const sdk=window.MauriGames;sdk.ready();document.querySelector('button').onclick=()=>{sdk.startRun();sdk.finish({points:1},'completed')};",
     );
     if (kind === "vite")
       await writeFile(join(dir, "vite.config.mjs"), "export default {};");
@@ -252,7 +252,7 @@ async function runBrowser(root, t) {
         "/index.html",
     );
     await page.locator("button").click({ clickCount: 3 });
-    await page.waitForFunction(() => window.DickGames?.best?.points === 3);
+    await page.waitForFunction(() => window.MauriGames?.best?.points === 3);
     assert.match(await page.locator("p").textContent(), /Три огня/);
   }
   for (const slug of [
@@ -280,7 +280,7 @@ async function runBrowser(root, t) {
           .evaluate((img) => img.complete && img.naturalWidth > 0),
       );
     } else await page.locator("button").click();
-    await page.waitForFunction(() => !!window.DickGames?.best);
+    await page.waitForFunction(() => !!window.MauriGames?.best);
   }
   assert.deepEqual(messages, []);
 }

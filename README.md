@@ -7,7 +7,7 @@ Build a browser mini-game with Canvas, Phaser or React. The CLI packages it for 
 Install this repository in a new directory.
 
 ```sh
-npm install github:DickGames/game-sdk
+npm install github:mauri-labs/game-sdk
 npx dg init
 npx dg new fireflies --template canvas
 npx dg dev fireflies
@@ -19,7 +19,7 @@ To import an existing project, run `npx dg add ./my-game`. Install that project'
 
 ## Runtime
 
-HTML games receive `window.DickGames`. React games receive an `sdk` prop. Call these methods at the corresponding points in the game lifecycle.
+HTML games receive `window.MauriGames`. React games receive an `sdk` prop. Call these methods at the corresponding points in the game lifecycle.
 
 ```js
 sdk.ready()
@@ -50,7 +50,7 @@ Run `npm ci` and `npm run check`. Set `DG_BROWSER_TEST=1` to exercise the templa
 Set `multiplayer.origin` in game.json to the public Arena endpoint. Set `multiplayer.inviteBase` to the canonical game URL and optionally enable `multiplayer.bots` when the rules implement a bot seat. Override the endpoint at build time with DG_LOBBY_ORIGIN. Each external platform needs network access to the lobby and match socket.
 
 ```js
-const sdk = window.DickGames;
+const sdk = window.MauriGames;
 sdk.ready();
 const lobby = sdk.multiplayer;
 const context = await lobby.openLobby({
@@ -95,7 +95,7 @@ onSavedAck(sequence) reports durable recovery progress. The corresponding
 state fields are processedAck and optional ack. Local practice has no saved
 cursor. Keep the same connection object during reconnect so Arena can replay
 outstanding inputs. Handle sendInput returning false. Only the terminal
-result is authoritative for awards. See the [Arena wire contract](https://github.com/DickGames/multiplayer-sdk/blob/main/docs/wire.md).
+result is authoritative for awards. See the [Arena wire contract](https://github.com/mauri-labs/multiplayer-sdk/blob/main/docs/wire.md).
 
 ## Adaptive rendering
 
@@ -126,7 +126,7 @@ loop and `graphics.setMode('auto' | 'low' | 'normal' | 'high')` for overrides.
 The SDK owns disposal. DOM-only games can skip graphics entirely. No extra frame
 loop runs. Learned quality is scoped to the game slug and device class.
 
-Edit the controller in DickGames/engine. Maintainers import the exact module and
+Edit the controller in mauri-labs/engine. Maintainers import the exact module and
 MIT license with `node tools/sync-engine.mjs ../engine FULL_COMMIT`. Run the same
 command without the commit to compare the snapshot against the checkout.
 `npm run check` verifies its checksums offline.

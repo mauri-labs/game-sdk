@@ -24,4 +24,4 @@ for (const [name, source] of Object.entries(sources)) {
     throw Error('Outdated Engine snapshot: ' + name);
 }
 if (revision) writeFileSync(pin, JSON.stringify({commit, files}, null, 2) + '\n');
-console.log('DickGames/engine', commit);
+console.log('mauri-labs/engine', commit);

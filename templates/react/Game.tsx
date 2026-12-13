@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 
-export default function Game({ sdk }: { sdk?: DickGamesSDK }) {
+export default function Game({ sdk }: { sdk?: MauriGamesSDK }) {
   const [points, setPoints] = useState(0);
   useEffect(() => {
     sdk?.ready();

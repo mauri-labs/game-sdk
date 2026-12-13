@@ -115,7 +115,7 @@ interface DGGraphics {
   setMode(mode: DGQualityMode): boolean;
   pause(): void;
 }
-interface DickGamesSDK {
+interface MauriGamesSDK {
   readonly graphics: DGGraphics;
   readonly multiplayer: DGMultiplayer;
   readonly social: DGSocial;
@@ -153,6 +153,6 @@ interface DickGamesSDK {
   dispose(): void;
 }
 interface Window {
-  DickGames?: DickGamesSDK;
+  MauriGames?: MauriGamesSDK;
   DG_CONFIG?: DGConfig;
 }
