@@ -1,3 +1,4 @@
+import { measureLink, monitorLink } from '@mauri-labs/multiplayer-sdk/link-metrics';
 // Approximate round-trip budgets in milliseconds. These rate playability,
 // not bandwidth. A timed quiz tolerates more delay than a real-time rally.
 const profiles = {
@@ -8,17 +9,9 @@ const profiles = {
 
 export function quality(profile, samples) {
   const [good, fair, advice] = profiles[profile] ?? profiles.realtime;
-  const values = samples.filter(Number.isFinite).sort((a, b) => a - b);
-  if (!values.length || samples.slice(-2).every((x) => x === null))
-    return { level: 0, text: 'Нет замера связи с сервером' };
-  const median = Math.round(
-    (values[Math.floor((values.length - 1) / 2)] +
-      values[Math.floor(values.length / 2)]) /
-      2,
-  );
-  const unstable =
-    values.length !== samples.length ||
-    values.filter((x) => x > Math.max(good, median * 1.6)).length >= 2;
+  const measured = measureLink(samples, good);
+  if (!measured) return { level: 0, text: 'Нет замера связи с сервером' };
+  const { median, unstable } = measured;
   let level = median <= good ? 3 : median <= fair ? 2 : 1;
   if (unstable) level = Math.max(1, level - 1);
   const label =
@@ -75,40 +68,7 @@ export function monitorConnection(parent, origin, profile, local) {
     box.append(note);
   }
   parent.append(box);
-  const samples = [];
-  let timer,
-    active,
-    closed = false,
-    warm = false;
-  async function probe() {
-    if (closed || document.hidden || active) return;
-    const controller = new AbortController();
-    active = controller;
-    const deadline = setTimeout(() => controller.abort(), 3000);
-    const start = performance.now();
-    let ms = null;
-    try {
-      // The cross-origin gateway may return an opaque response. Only measure
-      // transport time, never claim that the match service authenticated us.
-      const r = await fetch(url, {
-        method: 'HEAD',
-        mode: 'no-cors',
-        credentials: 'omit',
-        cache: 'no-store',
-        signal: controller.signal,
-      });
-      if (r.ok || r.type === 'opaque') ms = performance.now() - start;
-    } catch {
-    } finally {
-      clearTimeout(deadline);
-    }
-    if (active !== controller || closed) return;
-    active = undefined;
-    // Exclude DNS/TLS setup from the rolling window.
-    if (warm || ms === null) samples.push(ms);
-    warm = true;
-    if (samples.length > 7) samples.shift();
-    if (samples.length >= 2) {
+  return monitorLink(url, (samples) => {
       const q = quality(profile, samples);
       line.style.color = ['#c5d2cc', '#ffab99', '#ffda86', '#8ceabb'][q.level];
       [...bars.children].forEach(
@@ -116,29 +76,8 @@ export function monitorConnection(parent, origin, profile, local) {
       );
       text.textContent = q.text;
       detail.textContent = q.detail || '';
-    }
-    timer = setTimeout(probe, samples.length < 3 ? 350 : 5000);
-  }
-  function pause() {
-    clearTimeout(timer);
-    active?.abort();
-    active = undefined;
-  }
-  function visibility() {
-    pause();
-    if (!document.hidden) {
-      samples.length = 0;
-      warm = false;
+  }, () => {
       text.textContent = 'Измеряем задержку…';
       detail.textContent = '';
-      probe();
-    }
-  }
-  document.addEventListener('visibilitychange', visibility);
-  probe();
-  return () => {
-    closed = true;
-    pause();
-    document.removeEventListener('visibilitychange', visibility);
-  };
+  });
 }

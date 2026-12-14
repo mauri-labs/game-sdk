@@ -134,3 +134,9 @@ command without the commit to compare the snapshot against the checkout.
 ### Game data and platform startup
 
 Await `sdk.initialized`, then use `sdk.loadData(name)` and `sdk.saveData(name, value)` for game progress and settings. The SDK maps these calls to each host's storage; do not substitute a browser save after a failed host read. Read `sdk.language` after initialization. Report asset progress with `sdk.loadingProgress(percent)` and call `sdk.ready()` when the first interactive frame has appeared. Check `sdk.canUseKey('Escape')` before binding platform-reserved keys.
+
+## Connection quality
+
+The host retains game thresholds and user-facing recommendations.
+The transport probe and sample summary originate in Multiplayer SDK
+(`sdk/browser/link-metrics.js`). Import the pinned package via `@mauri-labs/multiplayer-sdk/link-metrics`.
