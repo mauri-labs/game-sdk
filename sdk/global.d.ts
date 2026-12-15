@@ -6,6 +6,8 @@ interface DGMatchContext {
   spectator?: boolean;
   ticket: string;
   wsUrl: string;
+  wtUrl?: string;
+  wtPin?: string;
 }
 interface DGLocalContext {
   local: true;
