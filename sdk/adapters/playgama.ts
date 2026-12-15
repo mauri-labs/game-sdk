@@ -3,6 +3,35 @@ import { bounded, callbackAd, recordKey, productFields } from './external';
 export function makeAdapter(config: DGConfig): Adapter {
   const bridge = (window as any).bridge,
     key = recordKey(config);
+  // Coalesce score and game data requests made in the same turn.
+
+  const reads = new Set<string>();
+  const writes = new Map<string, unknown>();
+  let reading: Promise<Map<string, unknown>> | undefined;
+  let writing: Promise<void> | undefined;
+  const tick = () => new Promise<void>(resolve => setTimeout(resolve, 0));
+  async function read(name: string) {
+    reads.add(name);
+    reading ??= tick().then(async () => {
+      const names = [...reads];
+      reads.clear();
+      reading = undefined;
+      const values = names.length === 1 ? [await bridge.storage.get(names[0])] : await bridge.storage.get(names);
+      return new Map(names.map((n, i) => [n, values[i]] as const));
+    });
+    return (await reading).get(name);
+  }
+  function write(name: string, value: unknown) {
+    writes.set(name, value);
+    writing ??= tick().then(async () => {
+      const names = [...writes.keys()], values = [...writes.values()];
+      writes.clear();
+      writing = undefined;
+      if (names.length === 1) await bridge.storage.set(names[0], values[0]);
+      else await bridge.storage.set(names, values);
+    });
+    return writing;
+  }
   let initialized = false,
     hooks: Hooks;
   const onPause = (v: boolean) => { console.info('[Playgama pause]', v); hooks.pause(v); },
@@ -34,13 +63,13 @@ export function makeAdapter(config: DGConfig): Adapter {
     language: () => bridge.platform.language,
     inputMode: () => bridge.device.type === 'mobile' || bridge.device.type === 'tablet' ? 'touch' : 'pointer',
     progress: (percent) => { if (initialized) bridge.setGameLoadingProgress(percent); },
-    async loadData(name) { return bridge.storage.get(name); },
-    async saveData(name, value) { await bridge.storage.set(name, value); },
+    async loadData(name) { return read(name); },
+    async saveData(name, value) { await write(name, value); },
     async load() {
-      return initialized ? await bridge.storage.get(key) : null;
+      return initialized ? await read(key) as DGScore | null : null;
     },
     async save(score) {
-      if (initialized) await bridge.storage.set(key, score);
+      if (initialized) await write(key, score);
     },
     async rank(value) {
       if (

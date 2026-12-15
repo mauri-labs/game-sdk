@@ -12,7 +12,7 @@
   },
   "dependencies": {
     "@mauri-labs/multiplayer-sdk": "https://codeload.github.com/mauri-labs/multiplayer-sdk/tar.gz/50715d28a37ee011912197dbaa2729ec34a046f2",
-    "@playgama/bridge": "2.5.1",
+    "@playgama/bridge": "2.5.3",
     "esbuild": "0.28.2",
     "fflate": "0.8.3",
     "phaser": "4.2.1",

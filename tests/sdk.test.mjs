@@ -355,3 +355,19 @@ test('legacy game data is copied through the platform before it is returned', as
   assert.deepEqual(calls, [['get', 'dg_data_plane_profile'], ['get', 'old-profile'], ['set', 'dg_data_plane_profile', {coins: 17}]]);
   sdk.dispose();
 });
+
+test('Playgama batches game data and record operations within one turn', async () => {
+  browser();
+  const calls = [];
+  window.bridge = { initialize: async () => {}, platform: { on() {} }, storage: {
+    get: async keys => { calls.push(keys); return [42, null]; },
+    set: async (keys, values) => calls.push([keys, values]),
+  }};
+  const { makeAdapter } = await compiled('adapters/playgama.ts');
+  const adapter = makeAdapter(config);
+  await adapter.init({ pause() {}, mute() {} });
+  assert.deepEqual(await Promise.all([adapter.loadData('coins'), adapter.load()]), [42, null]);
+  await Promise.all([adapter.saveData('coins', 43), adapter.save({ stars: 2 })]);
+  assert.equal(calls.length, 2);
+  assert.deepEqual(calls[1], [calls[0], [43, { stars: 2 }]]);
+});
