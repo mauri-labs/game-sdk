@@ -339,23 +339,6 @@ test('failed platform initialization does not write game data to a fallback stor
   assert.equal(writes, 0);
   sdk.dispose();
 });
-
-
-test('legacy game data is copied through the platform before it is returned', async () => {
-  browser();
-  const calls = [];
-  globalThis.fixtureAdapter = {
-    init: async () => {}, event() {}, active() {}, load: async () => null, save: async () => {},
-    loadData: async key => { calls.push(['get', key]); return key === 'old-profile' ? {coins: 17} : null; },
-    saveData: async (key, value) => { calls.push(['set', key, value]); },
-  };
-  const {createSDK} = await compiled('create.ts', true);
-  const sdk = createSDK(config);
-  assert.deepEqual(await sdk.loadData('profile', {legacyKey: 'old-profile'}), {coins: 17});
-  assert.deepEqual(calls, [['get', 'dg_data_plane_profile'], ['get', 'old-profile'], ['set', 'dg_data_plane_profile', {coins: 17}]]);
-  sdk.dispose();
-});
-
 test('Playgama batches game data and record operations within one turn', async () => {
   browser();
   const calls = [];

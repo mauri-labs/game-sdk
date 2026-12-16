@@ -6,6 +6,8 @@ interface DGMatchContext {
   spectator?: boolean;
   ticket: string;
   wsUrl: string;
+  wtUrl?: string;
+  wtPin?: string;
 }
 interface DGLocalContext {
   local: true;
@@ -19,12 +21,13 @@ interface DGMultiplayer {
   watch(code: string): Promise<DGMatchContext>;
   playBot(firstSeat?: 0 | 1): Promise<DGMatchContext>;
   connectMatch<T = unknown>(options: {
-    encoding?: "auto" | "json";
+    encoding?: "auto" | "json" | "protobuf";
+    inputDelivery?: "latest";
     context?: DGMatchContext | DGLocalContext;
     refreshContext?: () => Promise<DGMatchContext>;
     onContext?: (context: DGMatchContext | DGLocalContext) => void;
-    onInputSent?: (sequence: number) => void;
-    onAck?: (processedSequence: number) => void;
+    onInputSent?: (sequence: number, delivery?: "latest") => void;
+    onAck?: (processedSequence: number, delivery?: "latest") => void;
     onSavedAck?: (durableSequence: number) => void;
     onState: (view: T, message: { type: "state"; tick: number; processedAck?: number; ack?: number; view: T }) => void;
     onReaction?: (event: { seat: number; emoji: string }) => void;
@@ -145,7 +148,7 @@ interface MauriGamesSDK {
   readonly inputMode: 'touch' | 'pointer';
   loadingProgress(percent: number): void;
   canUseKey(key: string): boolean;
-  loadData(key: string, options?: { legacyKey?: string }): Promise<unknown>;
+  loadData(key: string): Promise<unknown>;
   saveData(key: string, value: unknown): Promise<void>;
   ready(): void;
   startRun(mode?: 'normal' | 'training'): void;
