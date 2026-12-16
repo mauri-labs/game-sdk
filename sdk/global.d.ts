@@ -21,7 +21,7 @@ interface DGMultiplayer {
   watch(code: string): Promise<DGMatchContext>;
   playBot(firstSeat?: 0 | 1): Promise<DGMatchContext>;
   connectMatch<T = unknown>(options: {
-    encoding?: "auto" | "json";
+    encoding?: "auto" | "json" | "protobuf";
     inputDelivery?: "latest";
     context?: DGMatchContext | DGLocalContext;
     refreshContext?: () => Promise<DGMatchContext>;
@@ -148,7 +148,7 @@ interface MauriGamesSDK {
   readonly inputMode: 'touch' | 'pointer';
   loadingProgress(percent: number): void;
   canUseKey(key: string): boolean;
-  loadData(key: string, options?: { legacyKey?: string }): Promise<unknown>;
+  loadData(key: string): Promise<unknown>;
   saveData(key: string, value: unknown): Promise<void>;
   ready(): void;
   startRun(mode?: 'normal' | 'training'): void;

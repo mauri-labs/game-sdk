@@ -229,20 +229,11 @@ export function createSDK(config: DGConfig, innerPortalFrame = false): MauriGame
     loadingProgress(percent) { dispatch(() => adapter.progress?.(Math.max(0, Math.min(100, Math.round(percent))))); },
     get language() { return adapter.language?.(); },
     get inputMode() { return adapter.inputMode?.() ?? (window.matchMedia?.('(pointer: coarse)').matches ? 'touch' : 'pointer'); },
-    async loadData(name, options) {
+    async loadData(name) {
       await initialization;
       if (initializationError) throw initializationError;
       const key = dataKey(name);
-      if (adapter.loadData) {
-        const value = await adapter.loadData(key);
-        if (value != null || !options?.legacyKey) return value;
-        const legacy = await adapter.loadData(options.legacyKey);
-        if (legacy != null) {
-          if (!adapter.saveData) throw Error('Platform storage cannot migrate data');
-          await adapter.saveData(key, legacy);
-        }
-        return legacy;
-      }
+      if (adapter.loadData) return adapter.loadData(key);
       try { return JSON.parse(storageGet(key) || "null"); } catch { return null; }
     },
     async saveData(name, value) {
