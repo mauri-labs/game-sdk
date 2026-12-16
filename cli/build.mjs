@@ -23,6 +23,7 @@ import {
   targets,
   writeAtomic,
 } from "./workspace.mjs";
+import { sizeLog, sizeReport } from "./size-report.mjs";
 
 const require = createRequire(import.meta.url);
 const browser = {
@@ -384,8 +385,20 @@ export async function buildGames(ws, games, selected, requested) {
             entries.push([native, join(ws.out, game.slug, "native")]);
           if (target !== "portal") {
             const name = game.slug + "-" + target + ".zip";
-            await writeFile(join(dir, name), await archives(dest));
+            const reportName = game.slug + "-" + target + ".size.json";
+            const zip = await archives(dest);
+            const report = sizeReport(zip, game.source);
+            await writeFile(join(dir, name), zip);
+            await writeFile(
+              join(dir, reportName),
+              JSON.stringify(report) + "\n",
+            );
             entries.push([join(dir, name), join(ws.out, game.slug, name)]);
+            entries.push([
+              join(dir, reportName),
+              join(ws.out, game.slug, reportName),
+            ]);
+            console.log(sizeLog(game.slug + "-" + target, report));
           }
         } catch (e) {
           throw new Error(game.slug + " / " + target + ": " + e.message, {

@@ -13,6 +13,7 @@ import {
 import type { Adapter, EventKind, GameEvent } from './protocol';
 import { resultLeaderboard } from './leaders';
 import { childAdapter } from './frame';
+import { createAssets, markMauri } from './assets';
 export { bindPortalFrame } from './frame';
 
 export function createSDK(config: DGConfig, innerPortalFrame = false): MauriGamesSDK {
@@ -32,7 +33,9 @@ export function createSDK(config: DGConfig, innerPortalFrame = false): MauriGame
     ready = false,
     disposed = false,
     muted = false,
-    platformPaused = false;
+    platformPaused = false,
+    firstRunMarked = false;
+  const assets = createAssets();
   let run: {
     id: string;
     mode: string;
@@ -256,7 +259,7 @@ export function createSDK(config: DGConfig, innerPortalFrame = false): MauriGame
       }
       return graphics;
     },
-    social,multiplayer,
+    social,multiplayer,assets,
     get target() {
       return config.target;
     },
@@ -266,11 +269,17 @@ export function createSDK(config: DGConfig, innerPortalFrame = false): MauriGame
     ready() {
       if (!ready && !disposed) {
         ready = true;
+        markMauri('mauri:ready');
+        assets.notifyReady();
         emit('game_ready');
       }
     },
     startRun(mode = 'normal') {
       if (run || disposed) return;
+      if (!firstRunMarked) {
+        firstRunMarked = true;
+        markMauri('mauri:first-run');
+      }
       clearLeaderboard?.();
       clearLeaderboard = undefined;
       run = {
@@ -334,6 +343,7 @@ export function createSDK(config: DGConfig, innerPortalFrame = false): MauriGame
       if (disposed) return;
       sdk.abandon('exit');
       disposed = true;
+      assets.dispose();
       graphics?.dispose();
       multiplayer.dispose();social.dispose();
       checkAdResume();

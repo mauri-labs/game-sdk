@@ -140,3 +140,20 @@ Await `sdk.initialized`, then use `sdk.loadData(name)` and `sdk.saveData(name, v
 The host retains game thresholds and user-facing recommendations.
 The transport probe and sample summary originate in Multiplayer SDK
 (`sdk/browser/link-metrics.js`). Import the pinned package via `@mauri-labs/multiplayer-sdk/link-metrics`.
+
+### Asset loading and startup
+
+Use `MauriGames.assets.load(key, phase, factory)` with a stable key per resource
+and a factory returning a promise. Await critical resources before calling
+`ready()`. Background work runs at idle after ready, so never await it during
+startup. Demand work starts when requested and promotes queued background work.
+Concurrent callers share a promise. Successful results stay cached for the
+session and the next request retries failed loads. Use `assets.stats()` for
+per-key timings and the Performance marks `mauri:ready` and `mauri:first-run`
+for local diagnostics. Streaming media can stay in the browser's Audio API.
+
+For packaged targets, the adjacent .size.json reports ZIP entries and estimated
+critical compressed bytes. Set source.deferred and source.demand in game.json
+to lists of exact paths or directory prefixes ending in /. These annotations
+describe the default startup, do not change runtime loading and are independent
+of HTTP compression, caching, saved preferences and platform overlays.

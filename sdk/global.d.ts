@@ -118,10 +118,29 @@ interface DGGraphics {
   setMode(mode: DGQualityMode): boolean;
   pause(): void;
 }
+type DGAssetPhase = 'critical' | 'background' | 'demand';
+type DGAssetStatus = 'queued' | 'loading' | 'ready' | 'error';
+interface DGAssetStat {
+  phase: DGAssetPhase;
+  status: DGAssetStatus;
+  queuedAt: number;
+  startedAt?: number;
+  endedAt?: number;
+  durationMs?: number;
+}
+interface DGAssets {
+  load<T>(
+    key: string,
+    phase: DGAssetPhase,
+    factory: () => Promise<T>,
+  ): Promise<T>;
+  stats(): Record<string, DGAssetStat>;
+}
 interface MauriGamesSDK {
   readonly graphics: DGGraphics;
   readonly multiplayer: DGMultiplayer;
   readonly social: DGSocial;
+  readonly assets: DGAssets;
   readonly best: DGScore | null;
   readonly target: string;
   readonly initialized: Promise<void>;
