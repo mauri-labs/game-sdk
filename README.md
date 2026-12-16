@@ -157,3 +157,19 @@ critical compressed bytes. Set source.deferred and source.demand in game.json
 to lists of exact paths or directory prefixes ending in /. These annotations
 describe the default startup, do not change runtime loading and are independent
 of HTTP compression, caching, saved preferences and platform overlays.
+
+### Reproducible still images
+
+Declare source.images in game.json as an array of recipes. Each recipe
+has input (original outside public files), output (.webp), quality (0–100)
+and optionally thumbnail (.webp, 184×104 bottom-left crop). Paths are
+relative to the game folder. Do not point at a previous derivative.
+Run `dg images <slug> --compare` to compare q55/68/78 via cwebp, plus
+AVIF (ffmpeg with libsvtav1, opaque images) and JPEG XL (ImageMagick)
+when available. Compare reports bytes, not visual equivalence. Check
+details, seams and device decoding before selecting the WebP quality.
+Use `dg images <slug>` to regenerate and copy printed SHA-256 values
+to inputHash, outputHash and thumbnailHash (if used) in each recipe.
+The tools cwebp and magick are needed for generation only.
+`dg images <slug> --check` and regular builds verify committed files
+without codecs. Keep game masters outside the static root.

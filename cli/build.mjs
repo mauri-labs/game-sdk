@@ -12,6 +12,7 @@ import { dirname, join, relative, resolve, sep } from "node:path";
 import { createRequire } from "node:module";
 import { build as bundle } from "esbuild";
 import { build as viteBuild } from "vite";
+import { prepareImages } from "./images.mjs";
 import { zipSync } from "fflate";
 import {
   exists,
@@ -188,6 +189,7 @@ async function reactFiles(game, dest, native) {
 }
 
 async function compile(game, base, native) {
+  if (game.source.images?.length) await prepareImages(game, { check: true });
   if (game.source.types) {
     const path = resolve(game.folder, game.source.types);
     if (!path.startsWith(game.folder + sep) || !path.endsWith(".d.ts"))

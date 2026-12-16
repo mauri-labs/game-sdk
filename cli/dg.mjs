@@ -6,6 +6,7 @@ import lockfile from "proper-lockfile";
 import { getWorkspace, getGames } from "./workspace.mjs";
 import { create, add } from "./templates.mjs";
 import { buildGames, syncPortal } from "./build.mjs";
+import { prepareImages } from "./images.mjs";
 import { dev } from "./dev.mjs";
 
 const usage = `dg init
@@ -13,6 +14,7 @@ dg new <slug> --template canvas|phaser|react
 dg add <directory> [--slug name]
 dg dev <slug> [--target portal|yandex|playgama|crazygames] [--port 5173]
 dg build <slug>|--all [--target portal|yandex|playgama|crazygames]
+dg images <slug> [--compare|--check]
 dg sync portal`;
 
 async function main() {
@@ -25,6 +27,8 @@ async function main() {
       template: { type: "string", default: "canvas" },
       target: { type: "string" },
       all: { type: "boolean" },
+      check: { type: "boolean" },
+      compare: { type: "boolean" },
       help: { type: "boolean", short: "h" },
       slug: { type: "string" },
       port: { type: "string" },
@@ -59,6 +63,12 @@ async function main() {
     if (command === "add" && arg)
       return await add(ws, resolve(arg), values.slug);
     const games = await getGames(ws);
+    if (command === "images") {
+      const game = games.find(g => g.slug === arg);
+      if (!game || !game.source.images?.length || (values.compare && values.check))
+        throw new Error("Expected one game with source.images and at most one image mode");
+      return await prepareImages(game, { compare: !!values.compare, check: !!values.check });
+    }
     if (command === "sync" && arg === "portal")
       return await syncPortal(ws, games);
     if (command === "build" && !!arg !== !!values.all) {
