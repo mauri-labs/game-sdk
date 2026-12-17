@@ -19,9 +19,12 @@ To import an existing project, run `npx dg add ./my-game`. Install that project'
 
 ## Runtime
 
-The CLI selects a runtime per game. A solo build omits social and match code.
-Set `"social": true` in `game.json` to include the social bridge alone.
-A `multiplayer` configuration includes both. Shared builds keep the full runtime.
+The CLI bundles one of three SDK profiles per game. Games without `multiplayer` or
+`social` get the solo profile and omit social and match code. Set `"social": true`
+to include the social bridge alone. Any `multiplayer` block, including an empty
+object, selects the match profile with social and Arena client code. The generated
+portal SDK for native embedding always uses the match profile. Platform catalog
+builds for individual games follow the same rules per slug.
 
 HTML games receive `window.MauriGames`. React games receive an `sdk` prop. Call these methods at the corresponding points in the game lifecycle.
 
@@ -79,12 +82,28 @@ Set `multiplayer.spectators` only for games with a public spectator view. Enable
 
 Set `multiplayer.maxSeats` to an integer from 2 through 8. Above two, the lobby shows a size selector for quick matches and private rooms. Custom interfaces can call `findMatch(onWait, seats)` or `createRoom(onWait, seats)`. The default is two. Configure the same limit on Arena. Invitations and rematches inherit the room size. Bot matches always use two seats.
 
-The bundled Arena client negotiates WebSocket transport automatically. It offers `arena.protobuf.v1` first and `arena.json.v1` second. Lobby HTTP requests still use JSON. Game code receives the same callbacks and sends ordinary JavaScript payloads in either mode. Native clients can use the matching Arena schema in `sdk/wire/arena.proto`.
-For a legacy JSON-only host, pass `encoding: "json"` to `connectMatch` to skip negotiation.
+Lobby HTTP POSTs to `/lobby` use MessagePack by default (`Content-Type: application/msgpack`
+on the request and response). The bundled client encodes and decodes those bodies with
+`@mauri-labs/multiplayer-sdk/msgpack`.
 
-For duels with distinct sides set `multiplayer.firstSeatLabels` to two labels in seat order, for example `["Х", "О"]`. The lobby defaults to either side. Custom clients can request seat 0 or 1 with `findMatch(onWait, 2, firstSeat)`, `createRoom(onWait, 2, firstSeat)` or `playBot(firstSeat)`. Joining an invitation uses the available seat.
+The match WebSocket negotiates transport automatically unless overridden. Default
+`encoding` is `auto`, which offers `arena.protobuf.v1` first and `arena.json.v1` second.
+Third-party or legacy JSON-only hosts must pass `encoding: "json"` to `connectMatch`
+so negotiation skips protobuf. Pass `encoding: "protobuf"` to require the binary
+subprotocol. Game callbacks and JavaScript payloads stay the same in every mode.
 
-Each Arena release declares its game messages in `multiplayer.wireSchema`. On a binary connection the server sends this schema after authentication. The bundled client uses it for typed Input, View and Result messages. Optional Round fields are merged back into each view and transmitted again when they change. A reconnect receives a fresh schema and baseline. No per-game generated browser file is required. Keep the client payloads and release manifest synchronized, including numeric units. JSON uses the same game fields.
+Mauri Arena releases require `multiplayer.wireSchema` in `game.json`. Declare Input,
+View, Result and optional Round field shapes there so the host manifest matches game
+code. On a protobuf connection the server sends the active schema after authentication
+and the bundled client types Input, View and Result from it. Optional Round fields merge
+back into each view and retransmit when they change. Reconnect delivers a fresh schema
+and baseline. Keep numeric units aligned with payloads and the release manifest. JSON
+mode uses the same field names without runtime schema frames.
+
+For duels with distinct sides set `multiplayer.firstSeatLabels` to two labels in seat
+order, for example `["Х", "О"]`. The lobby defaults to either side. Custom clients can
+request seat 0 or 1 with `findMatch(onWait, 2, firstSeat)`, `createRoom(onWait, 2, firstSeat)`
+or `playBot(firstSeat)`. Joining an invitation uses the available seat.
 
 ### Local practice
 Pass an optional async `localBot({firstSeat})` factory to `multiplayer.openLobby`. Return an Arena local context with a connect method. The lobby keeps the side choice for a new local rematch. Use `startRun(context.local ? 'training' : 'normal')`. A local result is untrusted. Direct `playBot()` remains the hosted API. Open the game with `?arena=server` to exercise the hosted bot through the same lobby. This test switch is not an access control.
@@ -138,6 +157,33 @@ command without the commit to compare the snapshot against the checkout.
 ### Game data and platform startup
 
 Await `sdk.initialized`, then use `sdk.loadData(name)` and `sdk.saveData(name, value)` for game progress and settings. The SDK maps these calls to each host's storage; do not substitute a browser save after a failed host read. Read `sdk.language` after initialization. Report asset progress with `sdk.loadingProgress(percent)` and call `sdk.ready()` when the first interactive frame has appeared. Check `sdk.canUseKey('Escape')` before binding platform-reserved keys.
+
+### Game event stream
+
+Portal backends can push credentialed invalidation hints over a long-lived HTTP stream.
+Import the standalone helper from the published package. It is not part of the default
+game runtime bundle.
+
+```js
+import { gameEventStream } from '@mauri-labs/game-sdk/sdk/game-events.mjs'
+import { decode } from '@mauri-labs/multiplayer-sdk/msgpack'
+
+const stream = gameEventStream(
+  new URL('/v1/events?client=game', apiOrigin),
+  (message) => { /* refetch authorized state after the snapshot hint */ },
+  { decode },
+)
+stream.start()
+// Call stream.stop() on teardown.
+```
+
+The client requests `application/msgpack`, sends cookies on the fetch, parses length-prefixed
+frames and calls `unavailable` before exponential backoff reconnect. Supply a `decode`
+function for each payload body. Hints are advisory. Refetch authoritative state after
+each message.
+
+Focused checks live in `tests/game-events.test.mjs`, `tests/profiles.test.mjs`,
+`tests/transport.test.mjs`, `tests/multiplayer.test.mjs` and `tests/sdk.test.mjs`.
 
 ## Connection quality
 
