@@ -1,6 +1,9 @@
 import { monitorConnection } from './connection-quality.js';
 import { connectMatch } from '@mauri-labs/multiplayer-sdk/match';
+import { encode, decode } from '@mauri-labs/multiplayer-sdk/msgpack';
 export { createSocial } from './social.js';
+
+const LOBBY_MAX_BYTES = 1024 * 1024;
 
 export function createMultiplayer({
   game,
@@ -54,12 +57,16 @@ export function createMultiplayer({
     if (!origin) throw Error('Lobby origin is not configured');
     const r = await fetchImpl(new URL('/lobby', origin), {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body),
+      headers: { 'Content-Type': 'application/msgpack' },
+      body: encode(body),
       signal: AbortSignal.timeout(12000),
     });
     if (!r.ok) throw Error('Lobby HTTP ' + r.status);
-    return r.json();
+    const declared = Number(r.headers?.get?.('content-length'));
+    if (declared > LOBBY_MAX_BYTES) throw Error('Lobby response too large');
+    const bytes = new Uint8Array(await r.arrayBuffer());
+    if (bytes.byteLength > LOBBY_MAX_BYTES) throw Error('Lobby response too large');
+    return decode(bytes);
   }
   async function run(action, fields, onWait) {
     const n = ++generation;

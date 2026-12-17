@@ -356,3 +356,38 @@ test('Playgama batches game data and record operations within one turn', async (
   assert.equal(calls.length, 2);
   assert.deepEqual(calls[1], [calls[0], [43, { stars: 2 }]]);
 });
+test('bundled multiplayer posts and reads application/msgpack on /lobby', async () => {
+  const { encode, decode } = await import('@mauri-labs/multiplayer-sdk/msgpack');
+  const { createMultiplayer } = await compiled('multiplayer.js');
+  const context = {
+    matchId: 'm',
+    ticket: 't',
+    role: 0,
+    wsUrl: 'wss://example.org/ws/m',
+  };
+  const mp = createMultiplayer({
+    game: 'plane',
+    origin: 'https://arena.example',
+    fetchImpl: async (_url, init) => {
+      assert.equal(init.headers['Content-Type'], 'application/msgpack');
+      assert.deepEqual(decode(init.body), {
+        game: 'plane',
+        action: 'bot',
+      });
+      const bytes = encode({
+        status: 'matched',
+        code: 'ROOM',
+        member: 'seat',
+        context,
+      });
+      return {
+        ok: true,
+        status: 200,
+        headers: { get: () => null },
+        arrayBuffer: async () =>
+          bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength),
+      };
+    },
+  });
+  assert.deepEqual(await mp.playBot(), context);
+});

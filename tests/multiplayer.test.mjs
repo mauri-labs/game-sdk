@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { encode, decode } from '@mauri-labs/multiplayer-sdk/msgpack';
 import { createMultiplayer, createSocial } from '../sdk/multiplayer.js';
 import { runtimeConfig } from '../cli/workspace.mjs';
 const context = {
@@ -8,6 +9,20 @@ const context = {
   role: 0,
   wsUrl: 'wss://example.org/ws/m',
 };
+function msgpackResponse(value, headers = {}) {
+  const bytes = encode(value);
+  return {
+    ok: true,
+    status: 200,
+    headers: {
+      get(name) {
+        return headers[String(name).toLowerCase()] ?? null;
+      },
+    },
+    arrayBuffer: async () =>
+      bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength),
+  };
+}
 test('lobby keeps private membership separate from share URL, refreshes and rematches', async () => {
   const seen = [];
   const mp = createMultiplayer({
@@ -112,4 +127,65 @@ test('duel preference is optional and applies only to new matches', async () => 
   await mp.join('ROOM');
   await assert.rejects(mp.playBot(2), RangeError);
   assert.deepEqual(seen.map(x => x.firstSeat), [0, 1, 1, undefined, undefined]);
+});
+test('lobby fetch uses msgpack request and response bodies', async () => {
+  let seen;
+  const mp = createMultiplayer({
+    game: 'pong',
+    origin: 'https://arena.example',
+    inviteBase: 'https://example.org/play/pong',
+    fetchImpl: async (url, init) => {
+      seen = { url: String(url), init };
+      assert.equal(init.headers['Content-Type'], 'application/msgpack');
+      assert.ok(init.body instanceof Uint8Array);
+      assert.deepEqual(decode(init.body), {
+        game: 'pong',
+        action: 'join',
+        code: 'ROOM',
+      });
+      return msgpackResponse({
+        status: 'matched',
+        code: 'ROOM',
+        member: 'private',
+        context,
+      });
+    },
+  });
+  assert.deepEqual(await mp.join('ROOM'), context);
+  assert.equal(seen.url, 'https://arena.example/lobby');
+  assert.equal(seen.init.method, 'POST');
+  assert.equal(mp.inviteURL(), 'https://example.org/play/pong?room=ROOM');
+});
+test('lobby rejects msgpack responses larger than 1 MiB', async () => {
+  const oversized = new Uint8Array(1024 * 1024 + 1);
+  const mp = createMultiplayer({
+    game: 'pong',
+    origin: 'https://arena.example',
+    fetchImpl: async () => ({
+      ok: true,
+      status: 200,
+      headers: { get: () => null },
+      arrayBuffer: async () => oversized.buffer,
+    }),
+  });
+  await assert.rejects(mp.join('ROOM'), /Lobby response too large/);
+  const declared = createMultiplayer({
+    game: 'pong',
+    origin: 'https://arena.example',
+    fetchImpl: async () => ({
+      ok: true,
+      status: 200,
+      headers: {
+        get(name) {
+          return String(name).toLowerCase() === 'content-length'
+            ? String(1024 * 1024 + 1)
+            : null;
+        },
+      },
+      arrayBuffer: async () => {
+        throw new Error('should not read body');
+      },
+    }),
+  });
+  await assert.rejects(declared.join('ROOM'), /Lobby response too large/);
 });
