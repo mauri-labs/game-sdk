@@ -1,4 +1,5 @@
 import { createSDK } from './create';
+// IIFE builds inject __DG_FEATURE_* via cli/build.mjs; createSDK tree-shakes from those.
 if (window.DG_CONFIG) {
   // Only the HTML arcade bootloader delegates to its immediate Player.
   // The Player itself may also run inside a club iframe.

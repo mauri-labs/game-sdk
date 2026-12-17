@@ -1,8 +1,5 @@
 /// <reference path="./global.d.ts" />
-export function createSocial(options?: {
-  parentOrigin?: string;
-  timeout?: number;
-}): DGSocial;
+export { createSocial } from './social.js';
 export function createMultiplayer(options: {
   game: string;
   latencyProfile?: 'realtime' | 'timed' | 'turn';

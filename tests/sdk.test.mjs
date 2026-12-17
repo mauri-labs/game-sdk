@@ -109,6 +109,8 @@ test('active time, one result, offline local best, assists and interrupted repla
     ],
   );
   assert.ok(saves.length);
+  assert.equal(typeof sdk.social?.capabilities, 'function');
+  assert.equal(typeof sdk.multiplayer?.openLobby, 'function');
   sdk.dispose();
 });
 test('compound and ascending records and deterministic fixed step stop', async () => {

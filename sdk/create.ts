@@ -1,5 +1,6 @@
 import { createAdaptiveProfile } from './engine/adaptive-profile.mjs';
-import {createSocial,createMultiplayer} from './multiplayer.js';
+import { createSocial } from './social.js';
+import { createMultiplayer } from './multiplayer.js';
 import { makeAdapter } from '@dg/adapter';
 import {
   better,
@@ -15,6 +16,9 @@ import { resultLeaderboard } from './leaders';
 import { childAdapter } from './frame';
 import { createAssets, markMauri } from './assets';
 export { bindPortalFrame } from './frame';
+
+declare const __DG_FEATURE_SOCIAL__: boolean;
+declare const __DG_FEATURE_MATCH__: boolean;
 
 export function createSDK(config: DGConfig, innerPortalFrame = false): MauriGamesSDK {
   const adapter: Adapter = innerPortalFrame
@@ -215,8 +219,31 @@ export function createSDK(config: DGConfig, innerPortalFrame = false): MauriGame
   document.addEventListener('visibilitychange', visibility);
   window.addEventListener('storage', recheckBest);
   visibility();
-  const social=createSocial({parentOrigin:innerPortalFrame?location.origin:undefined});
-  const multiplayer=createMultiplayer({game:config.slug,latencyProfile:config.multiplayer?.latencyProfile,firstSeatLabels:config.multiplayer?.firstSeatLabels,maxSeats:config.multiplayer?.maxSeats,spectators:config.multiplayer?.spectators,bots:config.multiplayer?.bots,origin:config.multiplayer?.origin,inviteBase:config.multiplayer?.inviteBase,social});
+  let social: DGSocial | undefined;
+  let multiplayer: DGMultiplayer | undefined;
+  // Inline typeof so esbuild folds defines at the callsite (variable indirection does not).
+  if (typeof __DG_FEATURE_MATCH__ !== 'undefined' ? __DG_FEATURE_MATCH__ : true) {
+    social = createSocial({
+      parentOrigin: innerPortalFrame ? location.origin : undefined,
+    });
+    multiplayer = createMultiplayer({
+      game: config.slug,
+      latencyProfile: config.multiplayer?.latencyProfile,
+      firstSeatLabels: config.multiplayer?.firstSeatLabels,
+      maxSeats: config.multiplayer?.maxSeats,
+      spectators: config.multiplayer?.spectators,
+      bots: config.multiplayer?.bots,
+      origin: config.multiplayer?.origin,
+      inviteBase: config.multiplayer?.inviteBase,
+      social,
+    });
+  } else if (
+    typeof __DG_FEATURE_SOCIAL__ !== 'undefined' ? __DG_FEATURE_SOCIAL__ : true
+  ) {
+    social = createSocial({
+      parentOrigin: innerPortalFrame ? location.origin : undefined,
+    });
+  }
   // DOM-only games never allocate a graphics controller or attach its listener.
   let graphics: ReturnType<typeof createAdaptiveProfile> | undefined;
   let initializationError: unknown;
@@ -336,7 +363,8 @@ export function createSDK(config: DGConfig, innerPortalFrame = false): MauriGame
       disposed = true;
       assets.dispose();
       graphics?.dispose();
-      multiplayer.dispose();social.dispose();
+      multiplayer?.dispose();
+      social?.dispose();
       checkAdResume();
       document.removeEventListener('visibilitychange', visibility);
       window.removeEventListener('storage', recheckBest);

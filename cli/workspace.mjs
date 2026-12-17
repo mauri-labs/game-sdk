@@ -48,13 +48,18 @@ export async function getWorkspace() {
   );
   const root = dirname(file);
   const config = await readJSON(file);
-  if (!Array.isArray(config.games) || typeof config.portal !== "string")
-    throw new Error("Invalid workspace.json");
+  if (!Array.isArray(config.games)) throw new Error("Invalid workspace.json");
+  let portal;
+  if (config.portal !== undefined) {
+    if (typeof config.portal !== "string" || !config.portal.trim())
+      throw new Error("Invalid workspace.json");
+    portal = resolve(root, config.portal);
+  }
   return {
     file,
     root,
     config,
-    portal: resolve(root, config.portal),
+    portal,
     out: resolve(root, "out"),
   };
 }
@@ -77,6 +82,8 @@ export async function readGame(folder) {
   if (game.status !== undefined && game.status !== "published" && game.status !== "draft")
     throw new Error(game.slug + ": status must be published or draft");
   game.status = game.status === "draft" ? "draft" : "published";
+  if (game.social !== undefined && typeof game.social !== "boolean")
+    throw new Error(game.slug + ": social must be a boolean");
   if (!["react", "vite", "static"].includes(game.source?.kind))
     throw new Error(game.slug + ": unknown source.kind");
   const labelPattern = /^[a-zA-Z0-9][a-zA-Z0-9._+-]{0,95}$/;

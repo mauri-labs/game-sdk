@@ -63,15 +63,29 @@ const exclude = new Set([
   "yarn.lock",
 ]);
 const sdkBundles = new Map();
+const sdkProfiles = new Set(["solo", "social", "match"]);
 
 export function clearSDKCache() {
   sdkBundles.clear();
 }
 
-async function sdkFile(target, native = false) {
-  const key = target + ":" + native;
+/** @param {{ multiplayer?: unknown, social?: unknown }} [game] */
+export function resolveSDKProfile(game, native = false) {
+  if (native) return "match";
+  if (game?.multiplayer) return "match";
+  if (game?.social === true) return "social";
+  return "solo";
+}
+
+export async function sdkFile(target, native = false, profile = "match") {
+  if (!sdkProfiles.has(profile))
+    throw new Error("Unknown SDK profile: " + profile);
+  if (native) profile = "match";
+  const key = target + ":" + native + ":" + profile;
   if (!sdkBundles.has(key)) {
     const license = await readFile(resolve(platform, "sdk/engine/LICENSE"), "utf8");
+    const includeSocial = profile !== "solo";
+    const includeMatch = profile === "match";
     sdkBundles.set(
       key,
       bundle({
@@ -82,6 +96,11 @@ async function sdkFile(target, native = false) {
         ],
         alias: {
           "@dg/adapter": resolve(platform, "sdk/adapters", target + ".ts"),
+        },
+        define: {
+          ...browser.define,
+          __DG_FEATURE_SOCIAL__: includeSocial ? "true" : "false",
+          __DG_FEATURE_MATCH__: includeMatch ? "true" : "false",
         },
         format: native ? "esm" : "iife",
         write: false,
@@ -312,7 +331,10 @@ async function pack(game, base, dest, target) {
       ',"init",{clickmap:false,trackLinks:false,webvisor:false});\n';
   }
   await writeFile(join(sdkDir, "config.js"), configScript);
-  await writeFile(join(sdkDir, "runtime.js"), await sdkFile(target));
+  await writeFile(
+    join(sdkDir, "runtime.js"),
+    await sdkFile(target, false, resolveSDKProfile(game)),
+  );
   const index = join(dest, "index.html");
   const html = await readFile(index, "utf8");
   const tags = boot.join("\n");
@@ -426,6 +448,7 @@ export async function buildGames(ws, games, selected, requested) {
 }
 
 export async function syncPortal(ws, games) {
+  if (!ws.portal) throw new Error("Portal destination is not configured");
   await buildGames(ws, games, games, "portal");
   const tmp = await mkdtemp(join(ws.portal, ".dg-sync-"));
   try {
@@ -503,7 +526,10 @@ export async function syncPortal(ws, games) {
         "};\n",
     );
     await writeFile(join(lib, "catalog.json"), json(catalog));
-    await writeFile(join(lib, "portal-sdk.js"), await sdkFile("portal", true));
+    await writeFile(
+      join(lib, "portal-sdk.js"),
+      await sdkFile("portal", true, resolveSDKProfile(undefined, true)),
+    );
     await writeFile(
       join(lib, "portal-sdk.d.ts"),
       "export function createSDK(config:DGConfig):MauriGamesSDK;\nexport function bindPortalFrame(frame:HTMLIFrameElement,config:DGConfig):()=>void;\n",

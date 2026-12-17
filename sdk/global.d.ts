@@ -138,8 +138,10 @@ interface DGAssets {
 }
 interface MauriGamesSDK {
   readonly graphics: DGGraphics;
-  readonly multiplayer: DGMultiplayer;
-  readonly social: DGSocial;
+  /** Present in match builds and when createSDK is used directly. */
+  readonly multiplayer?: DGMultiplayer;
+  /** Present in social/match builds and when createSDK is used directly. */
+  readonly social?: DGSocial;
   readonly assets: DGAssets;
   readonly best: DGScore | null;
   readonly target: string;

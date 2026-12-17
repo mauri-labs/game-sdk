@@ -19,6 +19,10 @@ To import an existing project, run `npx dg add ./my-game`. Install that project'
 
 ## Runtime
 
+The CLI selects a runtime per game. A solo build omits social and match code.
+Set `"social": true` in `game.json` to include the social bridge alone.
+A `multiplayer` configuration includes both. Shared builds keep the full runtime.
+
 HTML games receive `window.MauriGames`. React games receive an `sdk` prop. Call these methods at the corresponding points in the game lifecycle.
 
 ```js

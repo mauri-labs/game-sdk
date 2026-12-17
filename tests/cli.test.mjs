@@ -143,12 +143,19 @@ test("scaffold and import games, package every target and safely sync the portal
         target === "crazygames",
       );
       assert.equal(!!zip["playgama-bridge-config.json"], target === "playgama");
-      assert.doesNotMatch(
-        Buffer.from(zip["dg-sdk/runtime.js"]).toString(),
-        /https:\/\/api\.mauri\.one/,
-      );
+      const runtime = Buffer.from(zip["dg-sdk/runtime.js"]).toString();
+      assert.doesNotMatch(runtime, /https:\/\/api\.mauri\.one/);
+      // Scaffolded fixtures are solo: no Arena match client or social bridge.
+      assert.doesNotMatch(runtime, /arena\.protobuf\.v1/);
+      assert.doesNotMatch(runtime, /dg:social/);
     }
   }
+  const portalSdk = await readFile(
+    join(portal, "lib/generated/portal-sdk.js"),
+    "utf8",
+  );
+  assert.match(portalSdk, /arena\.protobuf\.v1/);
+  assert.match(portalSdk, /dg:social/);
   if (process.env.DG_BROWSER_TEST === "1") await runBrowser(root, t);
   const before = await readFile(join(portal, "lib/generated/catalog.json"));
   // Cover failures happen after compilation, while staging the portal tree.

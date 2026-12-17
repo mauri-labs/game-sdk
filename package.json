@@ -11,7 +11,7 @@
     "check": "node tools/sync-engine.mjs && tsc -p sdk && npm test"
   },
   "dependencies": {
-    "@mauri-labs/multiplayer-sdk": "git+https://github.com:443/mauri-labs/multiplayer-sdk.git#b431eddca5957f4275cbda6444352f1b001299fe",
+    "@mauri-labs/multiplayer-sdk": "git+https://github.com:443/mauri-labs/multiplayer-sdk.git#e3555fef2e915e2e74b1e082eaf59c378d7f219f",
     "@playgama/bridge": "2.5.3",
     "esbuild": "0.28.2",
     "fflate": "0.8.3",
