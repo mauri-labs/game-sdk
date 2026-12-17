@@ -3,13 +3,28 @@ import assert from "node:assert/strict";
 import { build } from "esbuild";
 import {
   clearSDKCache,
+  inspectSDKFile,
   resolveSDKProfile,
+  sdkBuildOptions,
+  retainedInputs,
   sdkFile,
 } from "../cli/build.mjs";
 
 const matchClient = /arena\.protobuf\.v1/;
 const socialBridge = /dg:social/;
 const lobbyProbe = /\/healthz/;
+/** Match / lobby / network graph that solo and social must not retain. */
+const matchGraphInput =
+  /(?:^|[/\\])sdk[/\\](?:multiplayer|connection-quality)\.js$|@mauri-labs\/multiplayer-sdk|(?:^|[/\\])lobby(?:[/\\.]|$)/i;
+
+function assertNoMatchGraph(inputs, profile) {
+  const retained = inputs.filter((path) => matchGraphInput.test(path));
+  assert.deepEqual(
+    retained,
+    [],
+    profile + " retained match/lobby/network inputs: " + retained.join(", "),
+  );
+}
 
 test("resolveSDKProfile picks match, social-only, or solo", () => {
   assert.equal(resolveSDKProfile({ multiplayer: { bots: true } }), "match");
@@ -78,22 +93,43 @@ test("native portal SDK stays on the full match profile", async () => {
   assert.match(native, /export\s*\{[^}]*createSDK/);
 });
 
+test("solo and social metafile retain no match/lobby/network inputs", async () => {
+  for (const profile of ["solo", "social"]) {
+    const report = await inspectSDKFile("playgama", false, profile);
+    assert.equal(typeof report.bytes, "number");
+    assert.equal(typeof report.gzip, "number");
+    assert.ok(report.bytes > 0);
+    assert.ok(report.gzip > 0);
+    assert.ok(report.gzip <= report.bytes);
+    assertNoMatchGraph(report.inputs, profile);
+    const shipped = await sdkFile("playgama", false, profile);
+    assert.equal(report.bytes, shipped.byteLength);
+  }
+  const match = await inspectSDKFile("playgama", false, "match");
+  assert.ok(match.bytes <= 49_142, "match exceeds the original raw budget");
+  assert.ok(match.gzip <= 19_900, "match pulled in extra transport code");
+  assert.ok(match.inputs.some((path) => /lobby\.js$/.test(path)));
+  assert.ok(match.inputs.some((path) => /msgpack\.js$/.test(path)));
+  assert.ok(
+    match.inputs.some((path) => /multiplayer-sdk|multiplayer\.js/.test(path)),
+  );
+});
+
 test("createSDK with match defines exposes social and multiplayer; solo omits them", async () => {
   async function bundle(profile) {
-    const includeSocial = profile !== "solo";
-    const includeMatch = profile === "match";
-    const { outputFiles } = await build({
+    // Reuse shipped profile options (defines + match prune), but ESM create.ts entry.
+    const { alias: _alias, ...opts } = await sdkBuildOptions(
+      "portal",
+      false,
+      profile,
+    );
+    const { outputFiles, metafile } = await build({
+      ...opts,
       entryPoints: [new URL("../sdk/create.ts", import.meta.url).pathname],
-      bundle: true,
-      platform: "browser",
-      minify: true,
       format: "esm",
-      write: false,
-      define: {
-        __DG_FEATURE_SOCIAL__: includeSocial ? "true" : "false",
-        __DG_FEATURE_MATCH__: includeMatch ? "true" : "false",
-      },
+      metafile: true,
       plugins: [
+        ...(opts.plugins ?? []),
         {
           name: "test-adapter",
           setup(builder) {
@@ -114,7 +150,7 @@ test("createSDK with match defines exposes social and multiplayer; solo omits th
       "data:text/javascript;base64," +
         Buffer.from(outputFiles[0].contents).toString("base64")
     );
-    return { source, mod };
+    return { source, mod, inputs: retainedInputs(metafile) };
   }
 
   globalThis.window = new EventTarget();
@@ -146,6 +182,7 @@ test("createSDK with match defines exposes social and multiplayer; solo omits th
   assert.doesNotMatch(solo.source, matchClient);
   assert.doesNotMatch(solo.source, socialBridge);
   assert.doesNotMatch(solo.source, lobbyProbe);
+  assertNoMatchGraph(solo.inputs, "solo");
   const soloSdk = solo.mod.createSDK(config);
   assert.equal(soloSdk.social, undefined);
   assert.equal(soloSdk.multiplayer, undefined);
@@ -158,6 +195,7 @@ test("createSDK with match defines exposes social and multiplayer; solo omits th
   assert.match(social.source, socialBridge);
   assert.doesNotMatch(social.source, matchClient);
   assert.doesNotMatch(social.source, lobbyProbe);
+  assertNoMatchGraph(social.inputs, "social");
   const socialSdk = social.mod.createSDK(config);
   assert.equal(typeof socialSdk.social.capabilities, "function");
   assert.equal(socialSdk.multiplayer, undefined);
@@ -166,6 +204,7 @@ test("createSDK with match defines exposes social and multiplayer; solo omits th
   const match = await bundle("match");
   assert.match(match.source, matchClient);
   assert.match(match.source, socialBridge);
+  assert.ok(match.inputs.some((path) => matchGraphInput.test(path)));
   const matchSdk = match.mod.createSDK(config);
   assert.equal(typeof matchSdk.social.capabilities, "function");
   assert.equal(typeof matchSdk.multiplayer.openLobby, "function");

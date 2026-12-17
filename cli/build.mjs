@@ -10,6 +10,7 @@ import {
 } from "node:fs/promises";
 import { dirname, join, relative, resolve, sep } from "node:path";
 import { createRequire } from "node:module";
+import { gzipSync } from "node:zlib";
 import { build as bundle } from "esbuild";
 import { build as viteBuild } from "vite";
 import { prepareImages } from "./images.mjs";
@@ -77,37 +78,70 @@ export function resolveSDKProfile(game, native = false) {
   return "solo";
 }
 
+/** Exact esbuild options used by sdkFile (production path leaves metafile off). */
+export async function sdkBuildOptions(target, native = false, profile = "match") {
+  if (!sdkProfiles.has(profile))
+    throw new Error("Unknown SDK profile: " + profile);
+  if (native) profile = "match";
+  const includeSocial = profile !== "solo";
+  const includeMatch = profile === "match";
+  const license = await readFile(resolve(platform, "sdk/engine/LICENSE"), "utf8");
+  return {
+    ...browser,
+    charset: "utf8",
+    banner: { js: "/*! Mauri Engine adaptive profiles\n" + license + "*/" },
+    entryPoints: [
+      resolve(platform, "sdk", native ? "create.ts" : "bootstrap.ts"),
+    ],
+    alias: {
+      "@dg/adapter": resolve(platform, "sdk/adapters", target + ".ts"),
+    },
+    define: {
+      ...browser.define,
+      __DG_FEATURE_SOCIAL__: includeSocial ? "true" : "false",
+      __DG_FEATURE_MATCH__: includeMatch ? "true" : "false",
+    },
+    format: native ? "esm" : "iife",
+    write: false,
+  };
+}
+
 export async function sdkFile(target, native = false, profile = "match") {
   if (!sdkProfiles.has(profile))
     throw new Error("Unknown SDK profile: " + profile);
   if (native) profile = "match";
   const key = target + ":" + native + ":" + profile;
   if (!sdkBundles.has(key)) {
-    const license = await readFile(resolve(platform, "sdk/engine/LICENSE"), "utf8");
-    const includeSocial = profile !== "solo";
-    const includeMatch = profile === "match";
     sdkBundles.set(
       key,
-      bundle({
-        ...browser,
-        banner: { js: "/*! Mauri Engine adaptive profiles\n" + license + "*/" },
-        entryPoints: [
-          resolve(platform, "sdk", native ? "create.ts" : "bootstrap.ts"),
-        ],
-        alias: {
-          "@dg/adapter": resolve(platform, "sdk/adapters", target + ".ts"),
-        },
-        define: {
-          ...browser.define,
-          __DG_FEATURE_SOCIAL__: includeSocial ? "true" : "false",
-          __DG_FEATURE_MATCH__: includeMatch ? "true" : "false",
-        },
-        format: native ? "esm" : "iife",
-        write: false,
-      }).then((result) => result.outputFiles[0].contents),
+      bundle(await sdkBuildOptions(target, native, profile)).then(
+        (result) => result.outputFiles[0].contents,
+      ),
     );
   }
   return sdkBundles.get(key);
+}
+
+// Parsed imports can be fully tree-shaken. Only count bytes actually shipped.
+export function retainedInputs(metafile) {
+  return Object.entries(Object.values(metafile.outputs)[0].inputs)
+    .filter(([, info]) => info.bytesInOutput > 0)
+    .map(([file]) => file)
+    .sort();
+}
+
+/** Opt-in metafile inspection; does not touch the sdkFile cache or shipped output. */
+export async function inspectSDKFile(target, native = false, profile = "match") {
+  const result = await bundle({
+    ...(await sdkBuildOptions(target, native, profile)),
+    metafile: true,
+  });
+  const contents = result.outputFiles[0].contents;
+  return {
+    bytes: contents.byteLength,
+    gzip: gzipSync(contents, { level: 9 }).byteLength,
+    inputs: retainedInputs(result.metafile),
+  };
 }
 
 async function staticFiles(game, dest) {
