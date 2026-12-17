@@ -223,3 +223,29 @@ to inputHash, outputHash and thumbnailHash (if used) in each recipe.
 The tools cwebp and magick are needed for generation only.
 `dg images <slug> --check` and regular builds verify committed files
 without codecs. Keep game masters outside the static root.
+
+## Package a standalone 2D game locally
+
+Use a self-contained HTML game that calls `window.MauriGames` when available. The single-player manifest uses a descending `points` score. Pass a new directory and an optional slug. The command writes `playgama.zip` and the unpacked `playgama/` directory with relative SDK loaders.
+
+```sh
+node cli/standalone.mjs /absolute/game/index.html /absolute/new-output breakwater
+node --test tests/standalone.test.mjs
+bash tools/desktop.sh /absolute/game/index.html --check
+```
+
+The macOS runner needs Swift and WebKit. Omit `--check` to open a window. Check mode loads the local file in a hidden window, waits for `globalThis.game.state()` and prints its JSON value. The game receives `mauri-pause` events on minimize and restore. This local smoke test covers startup only. Steamworks, Steam Input and store delivery require separate acceptance.
+
+### Local mobile checks
+
+Use trusted self-contained HTML with no network dependencies. These helpers make local test builds only. Each invocation requires a fresh output path.
+
+```sh
+bash tools/mobile-android.sh /absolute/game/index.html /absolute/output.apk
+bash tools/mobile-ios.sh /absolute/game/index.html /absolute/sim-output
+bash tools/mobile-ios.sh /absolute/game/index.html /absolute/sim-run "$BOOTED_SIMULATOR_UDID"
+```
+
+Android requires JDK 17 in `JAVA_HOME`, SDK platform 34 and build tools 34.0.0 under `ANDROID_HOME` or `~/Library/Android/sdk`. The package `labs.mauri.localgame` contains an offline WebView and the input page. The helper verifies the APK signature and discards the temporary signing key. A later build uses a different key and cannot update a previous install in place. The helper never installs an APK.
+
+iOS requires Xcode on Apple Silicon. Without a UDID the result is an ad hoc signed arm64 simulator app targeting iOS 17 or later. With a booted simulator UDID the helper installs a separate test app, launches it and captures `game.state()` and a screenshot. It leaves simulator and app lifecycle management to the operator. Neither target proves hardware behavior, store compatibility or platform services.
