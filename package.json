@@ -12,7 +12,7 @@
     "check": "bun tools/sync-engine.mjs && bun --bun tsc -p sdk && bun run test"
   },
   "dependencies": {
-    "@mauri-labs/multiplayer-sdk": "git+https://github.com:443/mauri-labs/multiplayer-sdk.git#c95972bd3c04454a8beedc6c34b2aca85d74fb33",
+    "@mauri-labs/multiplayer-sdk": "git+https://github.com:443/mauri-labs/multiplayer-sdk.git#4c0674bce048ac41253063c413c60772634eb0bf",
     "@playgama/bridge": "2.5.3",
     "esbuild": "0.28.2",
     "fflate": "0.8.3",
