@@ -14,6 +14,7 @@ dg new <slug> --template canvas|phaser|react
 dg add <directory> [--slug name]
 dg dev <slug> [--target portal|yandex|playgama|crazygames] [--port 5173]
 dg build <slug>|--all [--target portal|yandex|playgama|crazygames]
+dg publish <slug>|--all [--check|--updated]
 dg images <slug> [--compare|--check]
 dg sync portal`;
 
@@ -28,6 +29,7 @@ async function main() {
       target: { type: "string" },
       all: { type: "boolean" },
       check: { type: "boolean" },
+      updated: { type: "boolean" },
       compare: { type: "boolean" },
       help: { type: "boolean", short: "h" },
       slug: { type: "string" },
@@ -38,7 +40,7 @@ async function main() {
     console.log(usage);
     return;
   }
-  if (extra.length) throw new Error(usage);
+  if (extra.length || (values.updated && (command !== "publish" || values.check))) throw new Error(usage);
   if (command === "init" && !arg) {
     await writeFile(process.env.DG_WORKSPACE ?? "workspace.json",
       JSON.stringify({ portal: "portal", games: [] }, null, 2) + "\n", { flag: "wx" });
@@ -62,6 +64,12 @@ async function main() {
     if (command === "new" && arg) return await create(ws, arg, values.template);
     if (command === "add" && arg)
       return await add(ws, resolve(arg), values.slug);
+    if (command === "publish") {
+      if (!!arg === !!values.all || values.target || values.compare || values.slug || values.port)
+        throw new Error(usage);
+      const { publish } = await import("./publish.mjs");
+      return await publish(ws, arg, values.check, values.updated);
+    }
     const games = await getGames(ws);
     if (command === "images") {
       const game = games.find(g => g.slug === arg);

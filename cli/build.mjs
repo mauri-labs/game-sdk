@@ -98,8 +98,8 @@ export async function sdkBuildOptions(target, native = false, profile = "match")
     },
     define: {
       ...browser.define,
-      __DG_FEATURE_SOCIAL__: includeSocial ? "true" : "false",
-      __DG_FEATURE_MATCH__: includeMatch ? "true" : "false",
+      __MAURI_FEATURE_SOCIAL__: includeSocial ? "true" : "false",
+      __MAURI_FEATURE_MATCH__: includeMatch ? "true" : "false",
     },
     format: native ? "esm" : "iife",
     write: false,

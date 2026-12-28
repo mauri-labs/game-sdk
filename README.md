@@ -1,6 +1,10 @@
 # Mauri Game SDK
 
+[Host launch example and compatibility checks](sdk/launch-guide.md)
+
 Build a browser mini-game with Canvas, Phaser or React. The CLI packages it for Mauri, Yandex Games, Playgama and CrazyGames. Local development requires Node.js 24 or newer. No platform account or private checkout is required.
+
+[Host launch, revocation and return](sdk/HOST.md)
 
 ## First game
 
@@ -50,11 +54,11 @@ Only portal maintainers need `dg sync portal`. It replaces generated catalog and
 
 ## Development
 
-Run `npm ci` and `npm run check`. Set `DG_BROWSER_TEST=1` to exercise the templates in installed Chrome. Run `npm pack` to create a local installer. The SDK is MIT licensed. Third-party platform SDKs have their own terms.
+Run `npm ci` and `npm run check`. Set `MAURI_BROWSER_TEST=1` to exercise the templates in installed Chrome. Run `npm pack` to create a local installer. The SDK is MIT licensed. Third-party platform SDKs have their own terms.
 
 ## Multiplayer and social actions (development branch)
 
-Set `multiplayer.origin` in game.json to the public Arena endpoint. Set `multiplayer.inviteBase` to the canonical game URL and optionally enable `multiplayer.bots` when the rules implement a bot seat. Override the endpoint at build time with DG_LOBBY_ORIGIN. Each external platform needs network access to the lobby and match socket.
+Set `multiplayer.origin` in game.json to the public Arena endpoint. Set `multiplayer.inviteBase` to the canonical game URL and optionally enable `multiplayer.bots` when the rules implement a bot seat. Override the endpoint at build time with MAURI_LOBBY_ORIGIN. Each external platform needs network access to the lobby and match socket.
 
 ```js
 const sdk = window.MauriGames;

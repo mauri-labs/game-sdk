@@ -156,7 +156,7 @@ export function runtimeConfig(game, target) {
       firstSeatLabels:game.multiplayer.firstSeatLabels,
       maxSeats:game.multiplayer.maxSeats ?? 2,
       spectators:!!game.multiplayer.spectators,
-      origin:process.env.DG_LOBBY_ORIGIN ?? options.lobbyOrigin ?? game.multiplayer.origin,
+      origin:process.env.MAURI_LOBBY_ORIGIN ?? options.lobbyOrigin ?? game.multiplayer.origin,
       inviteBase:options.inviteBase ?? game.multiplayer.inviteBase
     }} : {}),
     target,

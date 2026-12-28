@@ -93,7 +93,7 @@ test("getWorkspace allows absent portal and rejects blank values", async (t) => 
 });
 
 test("readGame accepts optional social boolean and rejects other types", async (t) => {
-  const root = await mkdtemp(join(tmpdir(), "dg-social-"));
+  const root = await mkdtemp(join(tmpdir(), "mauri-social-"));
   t.after(() => rm(root, { recursive: true, force: true }));
   const folder = join(root, "game");
   await mkdir(folder);

@@ -17,8 +17,8 @@ import { childAdapter } from './frame';
 import { createAssets, markMauri } from './assets';
 export { bindPortalFrame } from './frame';
 
-declare const __DG_FEATURE_SOCIAL__: boolean;
-declare const __DG_FEATURE_MATCH__: boolean;
+declare const __MAURI_FEATURE_SOCIAL__: boolean;
+declare const __MAURI_FEATURE_MATCH__: boolean;
 
 export function createSDK(config: DGConfig, innerPortalFrame = false): MauriGamesSDK {
   const adapter: Adapter = innerPortalFrame
@@ -222,7 +222,7 @@ export function createSDK(config: DGConfig, innerPortalFrame = false): MauriGame
   let social: DGSocial | undefined;
   let multiplayer: DGMultiplayer | undefined;
   // Inline typeof so esbuild folds defines at the callsite (variable indirection does not).
-  if (typeof __DG_FEATURE_MATCH__ !== 'undefined' ? __DG_FEATURE_MATCH__ : true) {
+  if (typeof __MAURI_FEATURE_MATCH__ !== 'undefined' ? __MAURI_FEATURE_MATCH__ : true) {
     social = createSocial({
       parentOrigin: innerPortalFrame ? location.origin : undefined,
     });
@@ -238,7 +238,7 @@ export function createSDK(config: DGConfig, innerPortalFrame = false): MauriGame
       social,
     });
   } else if (
-    typeof __DG_FEATURE_SOCIAL__ !== 'undefined' ? __DG_FEATURE_SOCIAL__ : true
+    typeof __MAURI_FEATURE_SOCIAL__ !== 'undefined' ? __MAURI_FEATURE_SOCIAL__ : true
   ) {
     social = createSocial({
       parentOrigin: innerPortalFrame ? location.origin : undefined,

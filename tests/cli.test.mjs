@@ -156,7 +156,7 @@ test("scaffold and import games, package every target and safely sync the portal
   );
   assert.match(portalSdk, /arena\.protobuf\.v1/);
   assert.match(portalSdk, /dg:social/);
-  if (process.env.DG_BROWSER_TEST === "1") await runBrowser(root, t);
+  if (process.env.MAURI_BROWSER_TEST === "1") await runBrowser(root, t);
   const before = await readFile(join(portal, "lib/generated/catalog.json"));
   // Cover failures happen after compilation, while staging the portal tree.
   const bad = join(root, "static-fixture/game.json"),

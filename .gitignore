@@ -10,3 +10,5 @@ out/
 
 # Repowise writes absolute paths for the local checkout.
 .mcp.json
+
+/sdk/native/target/
