@@ -36,7 +36,7 @@ const browser = {
   minify: true,
   logLevel: "warning",
   legalComments: "eof",
-  nodePaths: [resolve(platform, "node_modules")],
+  nodePaths: require.resolve.paths("react"),
   define: { "process.env.NODE_ENV": '"production"' },
 };
 const loaders = {
