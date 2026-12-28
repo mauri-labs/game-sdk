@@ -5,7 +5,7 @@
     "": {
       "name": "@mauri-labs/game-sdk",
       "dependencies": {
-        "@mauri-labs/multiplayer-sdk": "git+https://github.com:443/mauri-labs/multiplayer-sdk.git#4c0674bce048ac41253063c413c60772634eb0bf",
+        "@mauri-labs/multiplayer-sdk": "git+https://github.com:443/mauri-labs/multiplayer-sdk.git#8fe84ef67cfdf08ee16265e9eb54e1ed6170bcd2",
         "@playgama/bridge": "2.5.3",
         "esbuild": "0.28.2",
         "fflate": "0.8.3",
@@ -75,7 +75,7 @@
 
     "@esbuild/win32-x64": ["@esbuild/win32-x64@0.28.2", "", { "os": "win32", "cpu": "x64" }, "sha512-5ebpxr3nWMzrL/rnUI755Jkuee0bHL/Gq0WTF9lvcpv73wAp5eu8MfBUgWK9bhWvZjj7yX8etf/8tI8Ney695g=="],
 
-    "@mauri-labs/multiplayer-sdk": ["@mauri-labs/multiplayer-sdk@git+https://github.com:443/mauri-labs/multiplayer-sdk.git#4c0674bce048ac41253063c413c60772634eb0bf", {}, "4c0674bce048ac41253063c413c60772634eb0bf"],
+    "@mauri-labs/multiplayer-sdk": ["@mauri-labs/multiplayer-sdk@git+https://github.com:443/mauri-labs/multiplayer-sdk.git#8fe84ef67cfdf08ee16265e9eb54e1ed6170bcd2", {}, "8fe84ef67cfdf08ee16265e9eb54e1ed6170bcd2"],
 
     "@playgama/bridge": ["@playgama/bridge@2.5.3", "", {}, "sha512-mivXEkLlYGa6mkU8yH3eazDofjDQlqn9g301AAsaRtG3wTGU6g4kIx4S8ev23ezJr3+ahtcRwcjYdSXkssWIkg=="],
 
