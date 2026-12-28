@@ -1,4 +1,4 @@
-#!/usr/bin/env node
+#!/usr/bin/env bun
 import {
   cp,
   mkdir,
@@ -19,7 +19,7 @@ import {
 } from "./workspace.mjs";
 
 const usage =
-  "Usage: node cli/standalone.mjs INPUT_HTML NEW_OUT_DIR [slug]\n" +
+  "Usage: bun cli/standalone.mjs INPUT_HTML NEW_OUT_DIR [slug]\n" +
   "Default slug: breakwater";
 
 function soloManifest(slug) {

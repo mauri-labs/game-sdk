@@ -2,20 +2,20 @@
   "name": "@mauri-labs/game-sdk",
   "version": "1.0.0",
   "type": "module",
+  "packageManager": "bun@1.5.0",
   "engines": {
-    "node": ">=24"
+    "bun": "1.5.0"
   },
   "scripts": {
-    "dg": "node cli/dg.mjs",
-    "test": "node --test tests/*.test.mjs",
-    "check": "node tools/sync-engine.mjs && tsc -p sdk && npm test"
+    "dg": "bun cli/dg.mjs",
+    "test": "bun test --isolate --timeout 60000 ./tests",
+    "check": "bun tools/sync-engine.mjs && bun --bun tsc -p sdk && bun run test"
   },
   "dependencies": {
-    "@mauri-labs/multiplayer-sdk": "git+https://github.com:443/mauri-labs/multiplayer-sdk.git#4b61447cb82e837e78901ab92b9829e0c1e1429d",
+    "@mauri-labs/multiplayer-sdk": "git+https://github.com:443/mauri-labs/multiplayer-sdk.git#b22170c72e839a9f9b1db5633db91ce1446175e3",
     "@playgama/bridge": "2.5.3",
     "esbuild": "0.28.2",
     "fflate": "0.8.3",
-    "phaser": "4.2.1",
     "proper-lockfile": "^4.1.2",
     "react": "19.3.1",
     "react-dom": "19.3.1",

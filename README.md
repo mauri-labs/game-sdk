@@ -2,24 +2,26 @@
 
 [Host launch example and compatibility checks](sdk/launch-guide.md)
 
-Build a browser mini-game with Canvas, Phaser or React. The CLI packages it for Mauri, Yandex Games, Playgama and CrazyGames. Local development requires Node.js 24 or newer. No platform account or private checkout is required.
+Build a browser mini-game with Canvas, Phaser or React. The CLI packages it for Mauri, Yandex Games, Playgama and CrazyGames. Local development requires Bun 1.5.0. No platform account or private checkout is required.
 
 [Host launch, revocation and return](sdk/HOST.md)
+
+Only `dg new --template phaser` installs Phaser, inside that project from the template lockfile. Canvas and React games do not require Phaser.
 
 ## First game
 
 Install this repository in a new directory.
 
 ```sh
-npm install github:mauri-labs/game-sdk
-npx dg init
-npx dg new fireflies --template canvas
-npx dg dev fireflies
+bun add github:mauri-labs/game-sdk
+bunx dg init
+bunx dg new fireflies --template canvas
+bunx dg dev fireflies
 ```
 
-Open the printed address. Edit the files under `games/fireflies`, including the scoring rules in `game.json`. Stop the preview with Ctrl+C and run `npx dg build fireflies`. Find the exports under `out/`. Use `--target portal` for a single build.
+Open the printed address. Edit the files under `games/fireflies`, including the scoring rules in `game.json`. Stop the preview with Ctrl+C and run `bunx dg build fireflies`. Find the exports under `out/`. Use `--target portal` for a single build.
 
-To import an existing project, run `npx dg add ./my-game`. Install that project's dependencies first. Commit your workspace manifest and game sources in your own repository.
+To import an existing project, run `bunx dg add ./my-game`. Install that project's dependencies first. Commit your workspace manifest and game sources in your own repository.
 
 ## Runtime
 
@@ -54,7 +56,7 @@ Only portal maintainers need `dg sync portal`. It replaces generated catalog and
 
 ## Development
 
-Run `npm ci` and `npm run check`. Set `MAURI_BROWSER_TEST=1` to exercise the templates in installed Chrome. Run `npm pack` to create a local installer. The SDK is MIT licensed. Third-party platform SDKs have their own terms.
+Run `bun install --frozen-lockfile` and `bun run check`. Set `MAURI_BROWSER_TEST=1` to exercise the templates in installed Chrome. Run `bun pm pack` to create a local installer. The SDK is MIT licensed. Third-party platform SDKs have their own terms.
 
 ## Multiplayer and social actions (development branch)
 
@@ -154,9 +156,9 @@ The SDK owns disposal. DOM-only games can skip graphics entirely. No extra frame
 loop runs. Learned quality is scoped to the game slug and device class.
 
 Edit the controller in mauri-labs/engine. Maintainers import the exact module and
-MIT license with `node tools/sync-engine.mjs ../engine FULL_COMMIT`. Run the same
+MIT license with `bun tools/sync-engine.mjs ../engine FULL_COMMIT`. Run the same
 command without the commit to compare the snapshot against the checkout.
-`npm run check` verifies its checksums offline.
+`bun run check` verifies its checksums offline.
 
 ### Game data and platform startup
 
@@ -233,8 +235,8 @@ without codecs. Keep game masters outside the static root.
 Use a self-contained HTML game that calls `window.MauriGames` when available. The single-player manifest uses a descending `points` score. Pass a new directory and an optional slug. The command writes `playgama.zip` and the unpacked `playgama/` directory with relative SDK loaders.
 
 ```sh
-node cli/standalone.mjs /absolute/game/index.html /absolute/new-output breakwater
-node --test tests/standalone.test.mjs
+bun cli/standalone.mjs /absolute/game/index.html /absolute/new-output breakwater
+bun test tests/standalone.test.mjs
 bash tools/desktop.sh /absolute/game/index.html --check
 ```
 

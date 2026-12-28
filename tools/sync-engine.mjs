@@ -11,7 +11,7 @@ const sources = { 'adaptive-profile.mjs': 'web/adaptive-profile.mjs', LICENSE: '
 const expected = revision ? null : JSON.parse(readFileSync(pin));
 const commit = revision ?? expected.commit;
 if (!/^[a-f0-9]{40}$/.test(commit) || (revision && !repo))
-  throw Error('Use node tools/sync-engine.mjs [ENGINE_CHECKOUT [FULL_COMMIT]]');
+  throw Error('Use bun tools/sync-engine.mjs [ENGINE_CHECKOUT [FULL_COMMIT]]');
 const files = {};
 for (const [name, source] of Object.entries(sources)) {
   const target = new URL(name, dir);

@@ -260,17 +260,9 @@ async function compile(game, base, native) {
   } else if (game.source.kind === "static") {
     await staticFiles(game, base);
   } else {
-    const aliases = {};
-    // A scaffold can run from any workspace. Existing projects keep their own dependencies.
-    try {
-      createRequire(join(game.src, "package.json")).resolve("phaser");
-    } catch {
-      aliases.phaser = require.resolve("phaser");
-    }
     await viteBuild({
       root: game.src,
       base: "./",
-      resolve: { alias: aliases },
       logLevel: "warn",
       build: {
         outDir: base,

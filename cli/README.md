@@ -1,19 +1,18 @@
 # Сборка и подключение игр
 
-Команды выполняются из `game-sdk` после `npm run dg -- init` на Node.js 24 или новее. Один раз установите зависимости через `npm ci`. Если существующий Vite-проект использует свои зависимости или плагины, установите их по его lock-файлу в каталоге проекта.
+Команды выполняются из `game-sdk` после `bun run dg -- init` на Bun 1.5.0. Один раз установите зависимости через `bun install --frozen-lockfile`. Если существующий Vite-проект использует свои зависимости или плагины, установите их по его lock-файлу в каталоге проекта.
 
 ## Новая игра
 
 ```sh
-npm run dg -- new fireflies --template canvas
-npm run dg -- dev fireflies
-npm run dg -- build fireflies
-npm run dg -- sync portal
-```
+bun run dg -- new fireflies --template canvas
+bun run dg -- dev fireflies
+bun run dg -- build fireflies
+bun run dg -- sync portal
 
 Первая команда создаёт рабочую игру в `games/fireflies/` и регистрирует её в `workspace.json`. Доступны шаблоны `canvas`, `phaser` и `react`. В каждом есть начало партии, финальный результат и повторная игра. Отредактируйте механику, описание и схему очков в `game.json`. Игра на React получает SDK в свойстве `sdk`, в HTML и Phaser он доступен через `window.MauriGames`.
 
-Для существующего HTML- или Vite-проекта выполните `npm run dg -- add ../my-game`. Ключ `--slug fireflies` задаёт идентификатор при создании манифеста. Команда распознаёт корневой `index.html`, конфигурацию Vite или готовый `dist/index.html`. Повторный вызов использует имеющийся `game.json`. В точках жизненного цикла существующей игры подключите вызовы SDK.
+Для существующего HTML- или Vite-проекта выполните `bun run dg -- add ../my-game`. Ключ `--slug fireflies` задаёт идентификатор при создании манифеста. Команда распознаёт корневой `index.html`, конфигурацию Vite или готовый `dist/index.html`. Повторный вызов использует имеющийся `game.json`. В точках жизненного цикла существующей игры подключите вызовы SDK.
 
 ```js
 const sdk = window.MauriGames;
@@ -51,14 +50,14 @@ onVictory = (points) => sdk.finish({ points }, "completed");
 
 | Команда | Результат |
 | --- | --- |
-| `npm run dg -- dev fireflies --target yandex --port 5174` | Локальный предпросмотр с выбранным адаптером и перезагрузкой после правок игры или SDK |
-| `npm run dg -- build fireflies --target playgama` | `out/fireflies/playgama/` и `out/fireflies/fireflies-playgama.zip` с корневым `index.html` |
-| `npm run dg -- build --all` | Для каждой игры формируются портал и архивы Яндекс Игр, Playgama и CrazyGames. Для Go API создаются схемы рекордов `out/rules.json` и каталог `out/catalog.json` |
-| `npm run dg -- sync portal` | Обновляет игры, каталог, компоненты React и SDK в исходном дереве портала. Из портала команду можно вызвать как `npm run sync:portal` |
+| `bun run dg -- dev fireflies --target yandex --port 5174` | Локальный предпросмотр с выбранным адаптером и перезагрузкой после правок игры или SDK |
+| `bun run dg -- build fireflies --target playgama` | `out/fireflies/playgama/` и `out/fireflies/fireflies-playgama.zip` с корневым `index.html` |
+| `bun run dg -- build --all` | Для каждой игры формируются портал и архивы Яндекс Игр, Playgama и CrazyGames. Для Go API создаются схемы рекордов `out/rules.json` и каталог `out/catalog.json` |
+| `bun run dg -- sync portal` | Обновляет игры, каталог, компоненты React и SDK в исходном дереве портала. Из портала команду можно вызвать как `bun run sync:portal` |
 
 SDK площадки выбирается при сборке. Для Яндекс Игр архив ссылается на предоставляемый площадкой `/sdk.js`. В Playgama архив содержит закреплённую версию Bridge и её конфигурацию. CrazyGames загружает официальный SDK v3 с CDN. Рекламу, авторизацию и платформенные таблицы проверяют в кабинете площадки с зарегистрированными для игры настройками.
 
-`npm test` проверяет SDK и сборку пяти временных проектов. Для проверки готовых шаблонов в установленном Chrome используйте `MAURI_BROWSER_TEST=1 npm test`.
+`bun test` проверяет SDK и сборку пяти временных проектов. Для проверки готовых шаблонов в установленном Chrome используйте `MAURI_BROWSER_TEST=1 bun test`.
 
 ## Публикация на R2 и Vercel
 

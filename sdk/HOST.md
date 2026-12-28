@@ -235,7 +235,7 @@ This function is a Rust API only. The native host provides its own authorization
 Run the checks from the repository root.
 
 ```sh
-node --test tests/launch.test.mjs tests/launch-session.test.mjs tests/embedded-session.test.mjs tests/launch-revisions.test.mjs
+bun test tests/launch.test.mjs tests/launch-session.test.mjs tests/embedded-session.test.mjs tests/launch-revisions.test.mjs
 cargo test --locked --manifest-path sdk/native/Cargo.toml launch::
 ```
 

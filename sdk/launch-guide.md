@@ -1,10 +1,10 @@
 # Launch a game from a host
 
-Run the [example](../tests/launch-example.mjs) from the repository root with Node 24. A synthetic game counts five pebbles. It runs entirely in memory. The example exercises incompatible features, a rejected content type, a valid result and an owner revocation during the next run.
+Run the [example](../tests/launch-example.mjs) from the repository root with Bun 1.5.0. A synthetic game counts five pebbles. It runs entirely in memory. The example exercises incompatible features, a rejected content type, a valid result and an owner revocation during the next run.
 
 ```sh
 export DG_AUTO_PUBLISH=0
-node tests/launch-example.mjs
+bun tests/launch-example.mjs
 ```
 
 1. Build a capability list for the installed host. Check the exact game ID, entry, version, execution, format, protocol, profile, features and size with [validateLaunch](launch.mjs). Keep the existing version for an active match. The [revision tests](../tests/launch-revisions.test.mjs) show how a catalogue can withdraw a release and retain a compatible entry.
@@ -15,6 +15,6 @@ node tests/launch-example.mjs
 ## Checks
 
 ```sh
-node --test tests/launch.test.mjs tests/launch-session.test.mjs tests/embedded-session.test.mjs tests/launch-revisions.test.mjs
+bun test tests/launch.test.mjs tests/launch-session.test.mjs tests/embedded-session.test.mjs tests/launch-revisions.test.mjs
 cargo test --locked --manifest-path sdk/native/Cargo.toml
 ```

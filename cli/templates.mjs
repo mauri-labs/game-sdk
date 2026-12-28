@@ -1,3 +1,5 @@
+import { execFile } from "node:child_process";
+import { promisify } from "node:util";
 import {
   cp,
   mkdir,
@@ -92,7 +94,11 @@ export async function create(workspace, slug, template) {
   try {
     await cp(resolve(platform, "templates", template), stage, {
       recursive: true,
+      filter: (source) => basename(source) !== "node_modules",
     });
+    if (template === "phaser") {
+      await promisify(execFile)(process.execPath, ["install", "--frozen-lockfile", "--ignore-scripts"], { cwd: stage });
+    }
     await cp(resolve(platform, "sdk/global.d.ts"), join(stage, "dg-sdk.d.ts"));
     const kind = { react: "react", canvas: "static", phaser: "vite" }[template];
     const data = manifest(slug, kind);
